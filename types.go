@@ -912,7 +912,7 @@ type FileUpload struct {
 
 // FxLock The exchange rate locked for this payment.
 type FxLock struct {
-	// LockPoint When the rate is locked: when the payment intent is created, when it is paid, or when the channel settles it. A payment intent with automatic conversion is always `on_create`.
+	// LockPoint When the rate is locked: when the payment intent is created, or when it is paid. A crypto payment locks when the channel settles it. A payment intent with automatic conversion is always `on_create`.
 	LockPoint *FxLockLockPoint `json:"lock_point,omitempty"`
 
 	// Locked Whether a rate is locked.
@@ -928,7 +928,7 @@ type FxLock struct {
 	Rate *string `json:"rate,omitempty"`
 }
 
-// FxLockLockPoint When the rate is locked: when the payment intent is created, when it is paid, or when the channel settles it. A payment intent with automatic conversion is always `on_create`.
+// FxLockLockPoint When the rate is locked: when the payment intent is created, or when it is paid. A crypto payment locks when the channel settles it. A payment intent with automatic conversion is always `on_create`.
 type FxLockLockPoint string
 
 // FxQuote defines model for FxQuote.
@@ -1157,7 +1157,7 @@ type PaymentIntent struct {
 	// Receipt The receipt issued when the payment intent succeeds. Present from `succeeded` on.
 	Receipt *PaymentIntentReceipt `json:"receipt,omitempty"`
 
-	// Status The status of the payment intent.
+	// Status The status of the payment intent. `succeeded` moves on to `channel_settled`, or to `failed` when the payment is reversed: the chain took back a crypto transfer, or the payment channel never paid a payment that succeeded. A reversal takes the amount back from your balance and emits `payment_intent.failed` and `payment_intent.reversed`.
 	Status PaymentIntentStatus `json:"status"`
 }
 
@@ -1277,7 +1277,7 @@ type PaymentIntentSimulate struct {
 // PaymentIntentSimulateOutcome The outcome to simulate. `succeeded`, `failed` and `pending` are payment outcomes, and they replace any outcome a test amount set. `dispute_opened` opens a dispute for the full amount of a paid payment intent, and `dispute_won` or `dispute_lost` decides that dispute.
 type PaymentIntentSimulateOutcome string
 
-// PaymentIntentStatus The status of the payment intent.
+// PaymentIntentStatus The status of the payment intent. `succeeded` moves on to `channel_settled`, or to `failed` when the payment is reversed: the chain took back a crypto transfer, or the payment channel never paid a payment that succeeded. A reversal takes the amount back from your balance and emits `payment_intent.failed` and `payment_intent.reversed`.
 type PaymentIntentStatus string
 
 // PaymentMethod A payment method you can use, and the currencies it serves.
@@ -1383,7 +1383,7 @@ type RefundStatus string
 
 // Settlement defines model for Settlement.
 type Settlement struct {
-	// Amount The amount paid to you. It equals the total of the settled payments.
+	// Amount The amount paid to you: the total of the settled payments, plus any balance adjustment the platform credited to you.
 	Amount Money `json:"amount"`
 
 	// Created The time the settlement was created.
@@ -1395,7 +1395,7 @@ type Settlement struct {
 	// Id Unique identifier for the settlement.
 	Id string `json:"id"`
 
-	// Items The payment intents this settlement pays. Present only when you retrieve one settlement. The item amounts add up to `amount`.
+	// Items The payment intents this settlement pays. Present only when you retrieve one settlement. The item amounts add up to `amount`, less any balance adjustment it pays.
 	Items *[]SettlementItem `json:"items,omitempty"`
 
 	// Mode `live` for production, `test` for test mode.
