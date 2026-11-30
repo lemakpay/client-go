@@ -59,6 +59,11 @@ func (c *Client) ListDisputes(ctx context.Context, p *ListDisputesParams) iter.S
 	return pages(ctx, c, "/v1/disputes", p, func(v Dispute) string { return v.Id })
 }
 
+// ListPaymentExceptions lists the payments that reconciliation could not close by itself.
+func (c *Client) ListPaymentExceptions(ctx context.Context, p *ListPaymentExceptionsParams) iter.Seq2[PaymentException, error] {
+	return pages(ctx, c, "/v1/payment_exceptions", p, func(v PaymentException) string { return v.Id })
+}
+
 func (c *Client) Dispute(ctx context.Context, id string, p *DisputeParams) (*Dispute, error) {
 	return call[Dispute](ctx, c, http.MethodGet, "/v1/disputes/"+url.PathEscape(id), p, nil)
 }

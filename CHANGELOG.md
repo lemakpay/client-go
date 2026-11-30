@@ -5,6 +5,15 @@ All notable changes to this module are documented in this file. The format is ba
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Before 1.0.0, a minor version can
 change an exported signature; each such change is listed under **Changed** with how to migrate.
 
+## [0.8.0] - 2026-11-30
+
+### Added
+
+- `ListPaymentExceptions` lists the payments that reconciliation could not close by itself: a reported amount
+  that differs from the payment intent, a success after the payment intent expired or was
+  decided, a refund that was not instructed, or a crypto payment removed from the chain. Each
+  exception is `open` until it is resolved. The payment intent keeps its status meanwhile.
+
 ## [0.7.1] - 2026-10-26
 
 ### Changed

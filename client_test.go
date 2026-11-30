@@ -81,6 +81,10 @@ func TestEveryRouteIsCovered(t *testing.T) {
 			for range c.ListDisputes(ctx, nil) {
 			}
 		},
+		"listPaymentExceptions": func() {
+			for range c.ListPaymentExceptions(ctx, nil) {
+			}
+		},
 		"dispute":               func() { c.Dispute(ctx, "dp_A", nil) },
 		"submitDisputeEvidence": func() { c.SubmitDisputeEvidence(ctx, "dp_A", DisputeEvidence{}, nil) },
 		"closeDispute":          func() { c.CloseDispute(ctx, "dp_A", nil) },

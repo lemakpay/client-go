@@ -333,6 +333,51 @@ func (e PaymentAttemptStatus) Valid() bool {
 	}
 }
 
+// Defines values for PaymentExceptionKind.
+const (
+	PaymentExceptionKindAmountMismatch   PaymentExceptionKind = "amount_mismatch"
+	PaymentExceptionKindChainReorg       PaymentExceptionKind = "chain_reorg"
+	PaymentExceptionKindExpiredSuccess   PaymentExceptionKind = "expired_success"
+	PaymentExceptionKindLateSuccess      PaymentExceptionKind = "late_success"
+	PaymentExceptionKindUnexpectedRefund PaymentExceptionKind = "unexpected_refund"
+)
+
+// Valid indicates whether the value is a known member of the PaymentExceptionKind enum.
+func (e PaymentExceptionKind) Valid() bool {
+	switch e {
+	case PaymentExceptionKindAmountMismatch:
+		return true
+	case PaymentExceptionKindChainReorg:
+		return true
+	case PaymentExceptionKindExpiredSuccess:
+		return true
+	case PaymentExceptionKindLateSuccess:
+		return true
+	case PaymentExceptionKindUnexpectedRefund:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PaymentExceptionStatus.
+const (
+	PaymentExceptionStatusOpen     PaymentExceptionStatus = "open"
+	PaymentExceptionStatusResolved PaymentExceptionStatus = "resolved"
+)
+
+// Valid indicates whether the value is a known member of the PaymentExceptionStatus enum.
+func (e PaymentExceptionStatus) Valid() bool {
+	switch e {
+	case PaymentExceptionStatusOpen:
+		return true
+	case PaymentExceptionStatusResolved:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for PaymentIntentMarkupBearer.
 const (
 	PaymentIntentMarkupBearerMerchant PaymentIntentMarkupBearer = "merchant"
@@ -1091,6 +1136,46 @@ type PaymentAttemptList struct {
 	Object  interface{} `json:"object"`
 }
 
+// PaymentException defines model for PaymentException.
+type PaymentException struct {
+	// CreatedAt The time the exception was opened.
+	CreatedAt time.Time `json:"created_at"`
+
+	// Id Unique identifier for the exception.
+	Id string `json:"id"`
+
+	// Kind What went wrong. `amount_mismatch`: the channel reported a different amount than the payment intent. `late_success`: the channel reported success on an attempt after the payment intent was decided. `expired_success`: the payer paid after the payment intent expired. `unexpected_refund`: the channel reported a refund we did not instruct. `chain_reorg`: a crypto payment was removed from the chain before it was final.
+	Kind   PaymentExceptionKind `json:"kind"`
+	Object interface{}          `json:"object"`
+
+	// PaymentIntent The ID of the payment intent.
+	PaymentIntent string `json:"payment_intent"`
+
+	// Reported For `amount_mismatch`, the amount the channel reported, in the currency the payer paid in.
+	Reported *Money `json:"reported,omitempty"`
+
+	// ResolvedAt The time the exception was resolved.
+	ResolvedAt *time.Time `json:"resolved_at,omitempty"`
+
+	// Status `open` while we investigate, `resolved` when we have decided the case.
+	Status PaymentExceptionStatus `json:"status"`
+}
+
+// PaymentExceptionKind What went wrong. `amount_mismatch`: the channel reported a different amount than the payment intent. `late_success`: the channel reported success on an attempt after the payment intent was decided. `expired_success`: the payer paid after the payment intent expired. `unexpected_refund`: the channel reported a refund we did not instruct. `chain_reorg`: a crypto payment was removed from the chain before it was final.
+type PaymentExceptionKind string
+
+// PaymentExceptionList defines model for PaymentExceptionList.
+type PaymentExceptionList struct {
+	Data []PaymentException `json:"data"`
+
+	// HasMore Whether more objects exist after this page.
+	HasMore bool        `json:"has_more"`
+	Object  interface{} `json:"object"`
+}
+
+// PaymentExceptionStatus `open` while we investigate, `resolved` when we have decided the case.
+type PaymentExceptionStatus string
+
 // PaymentIntent A payment intent tracks one payment from creation to settlement.
 type PaymentIntent struct {
 	// Amount The amount to collect, in the smallest currency unit. With automatic conversion, the price you set, and the payer pays `payment_amount`.
@@ -1642,6 +1727,21 @@ type FxQuoteParams struct {
 
 	// Amount The amount to convert, in the smallest unit of the `from` currency.
 	Amount *int64 `form:"amount,omitempty" json:"amount,omitempty"`
+
+	// ApiVersion The API version for this request, as a date in `YYYY-MM-DD` format. When omitted, your account's version applies, which is set to the latest version on your first request. An unknown version returns 400 `invalid_api_version`.
+	ApiVersion *ApiVersion `json:"Api-Version,omitempty"`
+}
+
+// ListPaymentExceptionsParams defines parameters for ListPaymentExceptions.
+type ListPaymentExceptionsParams struct {
+	// Limit The maximum number of objects to return, from 1 to 100.
+	Limit *Limit `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// StartingAfter A pagination cursor. Pass the ID of the last object on the previous page to get the next page.
+	StartingAfter *StartingAfter `form:"starting_after,omitempty" json:"starting_after,omitempty"`
+
+	// Status Only return exceptions with this status.
+	Status *PaymentExceptionStatus `form:"status,omitempty" json:"status,omitempty"`
 
 	// ApiVersion The API version for this request, as a date in `YYYY-MM-DD` format. When omitted, your account's version applies, which is set to the latest version on your first request. An unknown version returns 400 `invalid_api_version`.
 	ApiVersion *ApiVersion `json:"Api-Version,omitempty"`
