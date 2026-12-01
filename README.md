@@ -184,7 +184,7 @@ policy holds the withdrawal for a second approver, you get the pending request i
 settlement:
 
 ```go
-amount, usd := int64(100000), lemak.SettlementCreateCurrencyUSD
+amount, usd := int64(100000), "USD"
 st, req, err := c.CreateSettlement(ctx, &lemak.SettlementCreate{Amount: &amount, Currency: &usd}, nil)
 if err != nil {
 	return err

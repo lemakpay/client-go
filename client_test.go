@@ -358,7 +358,7 @@ func TestCreateSettlement(t *testing.T) {
 	c, r := serve(t,
 		status(201, `{"id":"st_A","object":"settlement"}`),
 		status(202, `{"id":"mrq_A","object":"merchant_request","kind":"withdrawal","status":"pending","summary":{"amount":"100.00 USD"}}`))
-	amount, usd := int64(10000), SettlementCreateCurrencyUSD
+	amount, usd := int64(10000), "USD"
 	st, mr, err := c.CreateSettlement(ctx, nil, nil)
 	if err != nil || st == nil || st.Id != "st_A" || mr != nil {
 		t.Errorf("201 = %v, %v, %v, want the settlement", st, mr, err)

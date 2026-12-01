@@ -5,6 +5,24 @@ All notable changes to this module are documented in this file. The format is ba
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Before 1.0.0, a minor version can
 change an exported signature; each such change is listed under **Changed** with how to migrate.
 
+## [0.9.0] - 2026-12-01
+
+### Changed
+
+- `APIVersion` is `2026-12-01`. At this version a payment in a currency other than USD keeps its
+  net in that currency: `PaymentIntent.Net` names the payment's own currency, and the balance
+  holds it in that currency until it is withdrawn. Set `Client.APIVersion` to `2026-10-23` to keep
+  the old shape, where such a payment intent carries no `Net`.
+- `SettlementCreate.Currency` is a `*string`, any currency you hold, and the
+  `SettlementCreateCurrency` type is gone. Migrate `lemak.SettlementCreateCurrencyUSD` to `"USD"`.
+
+### Added
+
+- `Settlement.Payout` is what a production settlement pays once it is approved: the amount sent
+  after the rail's fee, the fee, the rate and when it was fixed.
+- The destination type `DestinationTypeUsdtOnchain` pays USDT on `tron`, `solana` or `ethereum`.
+  A withdrawal that does not cover the destination's payout fee is 400 `amount_below_payout_fee`.
+
 ## [0.8.0] - 2026-11-30
 
 ### Added

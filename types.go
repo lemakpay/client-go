@@ -74,6 +74,7 @@ const (
 	DestinationTypeSimulated   DestinationType = "simulated"
 	DestinationTypeSwift       DestinationType = "swift"
 	DestinationTypeUsdcOnchain DestinationType = "usdc_onchain"
+	DestinationTypeUsdtOnchain DestinationType = "usdt_onchain"
 )
 
 // Valid indicates whether the value is a known member of the DestinationType enum.
@@ -84,6 +85,8 @@ func (e DestinationType) Valid() bool {
 	case DestinationTypeSwift:
 		return true
 	case DestinationTypeUsdcOnchain:
+		return true
+	case DestinationTypeUsdtOnchain:
 		return true
 	default:
 		return false
@@ -570,21 +573,6 @@ func (e SettlementMode) Valid() bool {
 	case SettlementModeLive:
 		return true
 	case SettlementModeTest:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for SettlementCreateCurrency.
-const (
-	SettlementCreateCurrencyUSD SettlementCreateCurrency = "USD"
-)
-
-// Valid indicates whether the value is a known member of the SettlementCreateCurrency enum.
-func (e SettlementCreateCurrency) Valid() bool {
-	switch e {
-	case SettlementCreateCurrencyUSD:
 		return true
 	default:
 		return false
@@ -1493,6 +1481,9 @@ type Settlement struct {
 	// Payments The number of payment intents in this settlement.
 	Payments *int `json:"payments,omitempty"`
 
+	// Payout What a production settlement pays on its destination's rail: USDT, USDC or a USD wire. Present once the platform approved the settlement, which fixes the rate. Always whole cents.
+	Payout *SettlementPayout `json:"payout,omitempty"`
+
 	// PeriodEnd The end of the period this settlement covers.
 	PeriodEnd time.Time `json:"period_end"`
 
@@ -1511,15 +1502,12 @@ type SettlementCreate struct {
 	// Amount Minor units to withdraw. Absent pays every released payment. The oldest payments are paid first, and the last one in part.
 	Amount *int64 `json:"amount,omitempty"`
 
-	// Currency Required with `amount`.
-	Currency *SettlementCreateCurrency `json:"currency,omitempty"`
+	// Currency The balance to draw. Required with `amount`. Absent is USD. A balance in any other currency is converted at a rate fixed when the platform approves the settlement. Any balance may go to any destination; the destination's flat payout fee comes off what is paid, and an amount that does not cover it is 400 amount_below_payout_fee.
+	Currency *string `json:"currency,omitempty"`
 
 	// PayoutMethod An address book entry. Absent is the default.
 	PayoutMethod *string `json:"payout_method,omitempty"`
 }
-
-// SettlementCreateCurrency Required with `amount`.
-type SettlementCreateCurrency string
 
 // SettlementDestination Where the settlement is paid. Absent when the settlement names no destination.
 type SettlementDestination struct {
@@ -1550,6 +1538,19 @@ type SettlementList struct {
 	// HasMore Whether more objects exist after this page.
 	HasMore bool        `json:"has_more"`
 	Object  interface{} `json:"object"`
+}
+
+// SettlementPayout What a production settlement pays on its destination's rail: USDT, USDC or a USD wire. Present once the platform approved the settlement, which fixes the rate. Always whole cents.
+type SettlementPayout struct {
+	// Amount What is sent, after the fee.
+	Amount Money `json:"amount"`
+
+	// Fee The flat payout fee of the destination's rail, in the paid currency.
+	Fee      Money     `json:"fee"`
+	LockedAt time.Time `json:"locked_at"`
+
+	// Rate Units of the settlement currency per unit paid, before the fee, as a decimal string.
+	Rate string `json:"rate"`
 }
 
 // SettlementStatus The status of the settlement.
